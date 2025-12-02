@@ -42,7 +42,7 @@ fn part2(input: &str) -> u64 {
                 let mut prev = None;
                 let mut all_match = true;
                 let mut i = 0;
-                while i < l {
+                while i + divisor <= l {
                     if !all_match {
                         break;
                     }
