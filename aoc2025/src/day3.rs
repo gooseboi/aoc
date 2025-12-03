@@ -28,36 +28,30 @@ fn part1(input: &str) -> u64 {
 
 fn part2(input: &str) -> u64 {
     const DIGIT_COUNT: u64 = 12;
+
     let mut sum = 0;
     for line in input.trim().lines() {
-        let digits: Vec<_> = line.trim().chars().collect();
-        let (_, max_digit) = digits
-            .iter()
-            .enumerate()
-            .take_while(|(i, _)| (digits.len() - *i) as u64 >= DIGIT_COUNT)
-            .max_by_key(|(_, v)| *v)
-            .unwrap();
+        let line = line.trim();
 
-        let (i, first_digit) = digits
-            .iter()
-            .enumerate()
-            .find(|(_, v)| *v == max_digit)
-            .unwrap();
+        let mut num = 0;
+        let mut rest = line;
+        for remaining in (1..=DIGIT_COUNT).rev() {
+            let iter = rest.chars().filter_map(|c| c.to_digit(10)).enumerate();
 
-        let mut num = first_digit.to_digit(10).unwrap() as u64;
-        let mut prev_index = i as u64;
-        for remaining in 1..DIGIT_COUNT {
-            let iter = digits.iter().enumerate().filter(|(i, _)| {
-                *i as u64 > prev_index && (digits.len() - *i) as u64 >= DIGIT_COUNT - remaining
-            });
+            let (_, max_digit) = iter
+                .clone()
+                .take_while(|(i, _)| (rest.len() - *i) as u64 >= remaining)
+                .max_by_key(|(_, v)| *v)
+                .unwrap();
 
-            let (_, max_digit) = iter.clone().max_by_key(|(_, v)| *v).unwrap();
-
+            // If I can find the number and have enough remaining, then the first ocurrence must
+            // either be the one I found or one before the one I found. In either case I will have enough
+            // remaining.
             let (i, first_digit) = iter.clone().find(|(_, v)| *v == max_digit).unwrap();
 
-            prev_index = i as u64;
+            rest = &rest[(i + 1)..];
             num *= 10;
-            num += first_digit.to_digit(10).unwrap() as u64;
+            num += first_digit as u64;
         }
 
         sum += num;
