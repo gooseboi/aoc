@@ -69,37 +69,35 @@ fn part2(input: &str) -> u64 {
                 continue;
             }
 
-            let mut diffs = vec![];
+            let mut adj_count = 0;
+            let mut check_index = |index: Option<usize>| {
+                let Some(index) = index.filter(|d| (0..mat.len()).contains(d)) else {
+                    return;
+                };
 
-            diffs.push(index.checked_sub(stride));
-            diffs.push(index.checked_add(stride));
+                if removed.contains(&index) {
+                    adj_count += 0;
+                } else if mat[index] == '@' {
+                    adj_count += 1;
+                } else {
+                    adj_count += 0;
+                }
+            };
+
+            check_index(index.checked_sub(stride));
+            check_index(index.checked_add(stride));
 
             if index % stride != 0 {
-                diffs.push(index.checked_sub(stride + 1));
-                diffs.push(index.checked_sub(1));
-                diffs.push(index.checked_add(stride - 1));
+                check_index(index.checked_sub(stride + 1));
+                check_index(index.checked_sub(1));
+                check_index(index.checked_add(stride - 1));
             }
 
             if index % stride != stride - 1 {
-                diffs.push(index.checked_sub(stride - 1));
-                diffs.push(index.checked_add(1));
-                diffs.push(index.checked_add(stride + 1));
+                check_index(index.checked_sub(stride - 1));
+                check_index(index.checked_add(1));
+                check_index(index.checked_add(stride + 1));
             }
-
-            let adj_count: u64 = diffs
-                .into_iter()
-                .flatten()
-                .filter(|d| (0..mat.len()).contains(d))
-                .map(|d| {
-                    if removed.contains(&d) {
-                        0
-                    } else if mat[d] == '@' {
-                        1
-                    } else {
-                        0
-                    }
-                })
-                .sum();
 
             if adj_count < 4 {
                 removed_this_pass.insert(index);
