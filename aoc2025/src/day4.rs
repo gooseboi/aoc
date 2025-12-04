@@ -1,5 +1,3 @@
-use std::collections::HashSet;
-
 fn part1(input: &str) -> u64 {
     let mut mat = vec![];
     let mut stride = None;
@@ -59,13 +57,10 @@ fn part2(input: &str) -> u64 {
 
     let stride = stride.unwrap();
     let mut sum = 0;
-    let mut removed = HashSet::new();
-    let mut did_remove;
     loop {
-        did_remove = false;
-        let mut removed_this_pass = HashSet::new();
+        let mut removed_this_pass = vec![];
         for (index, curr) in mat.iter().enumerate() {
-            if *curr != '@' || removed.contains(&index) {
+            if *curr != '@' {
                 continue;
             }
 
@@ -75,9 +70,7 @@ fn part2(input: &str) -> u64 {
                     return;
                 };
 
-                if removed.contains(&index) {
-                    adj_count += 0;
-                } else if mat[index] == '@' {
+                if mat[index] == '@' {
                     adj_count += 1;
                 } else {
                     adj_count += 0;
@@ -100,16 +93,17 @@ fn part2(input: &str) -> u64 {
             }
 
             if adj_count < 4 {
-                removed_this_pass.insert(index);
-                did_remove = true;
+                removed_this_pass.push(index);
                 sum += 1;
             }
         }
 
-        if !did_remove {
+        if removed_this_pass.is_empty() {
             break;
         }
-        removed.extend(removed_this_pass);
+        for r in removed_this_pass {
+            mat[r] = '.';
+        }
     }
 
     sum
