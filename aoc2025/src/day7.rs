@@ -105,13 +105,12 @@ fn paths(board: &[Cell], stride: usize, pos: usize, cache: &mut HashMap<usize, u
     let mut pos = pos;
 
     loop {
-        if let Some(p) = cache.get(&pos) {
-            break *p;
+        if pos >= board.len() {
+            break 1;
         }
 
-        if pos >= board.len() {
-            cache.insert(pos, 1);
-            break 1;
+        if let Some(p) = cache.get(&pos) {
+            break *p;
         }
 
         match board[pos] {
