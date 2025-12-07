@@ -1,3 +1,5 @@
+use std::collections::HashMap;
+
 #[derive(Eq, PartialEq, Debug, Clone, Copy)]
 enum Cell {
     Start,
@@ -82,7 +84,7 @@ fn part1(input: &str) -> u64 {
         }
         board = new_board;
     }
-    print_board(&board, stride);
+
     let mut sum = 0;
     for i in 1..height {
         for j in 0..stride {
@@ -99,10 +101,62 @@ fn part1(input: &str) -> u64 {
     sum
 }
 
+fn paths(board: &[Cell], stride: usize, pos: usize, cache: &mut HashMap<usize, u64>) -> u64 {
+    let mut pos = pos;
+
+    loop {
+        if let Some(p) = cache.get(&pos) {
+            break *p;
+        }
+
+        if pos >= board.len() {
+            cache.insert(pos, 1);
+            break 1;
+        }
+
+        match board[pos] {
+            Cell::Start | Cell::Empty => {
+                pos += stride;
+            }
+            Cell::Splitter => {
+                let res =
+                    paths(board, stride, pos + 1, cache) + paths(board, stride, pos - 1, cache);
+                cache.insert(pos, res);
+                break res;
+            }
+            Cell::Beam => unreachable!(),
+        }
+    }
+}
+
+fn part2(input: &str) -> u64 {
+    let board = input
+        .lines()
+        .flat_map(|line| {
+            line.chars().map(|c| match c {
+                'S' => Cell::Start,
+                '^' => Cell::Splitter,
+                '.' => Cell::Empty,
+                c => panic!("{}", c),
+            })
+        })
+        .collect::<Vec<_>>();
+    let stride = board.len() / input.lines().count();
+    let (start, _) = board
+        .iter()
+        .enumerate()
+        .find(|(_, c)| **c == Cell::Start)
+        .unwrap();
+
+    paths(&board, stride, start, &mut HashMap::new())
+}
+
 fn main() {
     let example = std::fs::read_to_string("inputs/day7_example.txt").expect("failed reading file");
     let puzzle = std::fs::read_to_string("inputs/day7_puzzle.txt").expect("failed reading file");
     println!("part1 example: {}", part1(&example));
     println!("part1 puzzle: {}", part1(&puzzle));
     println!();
+    println!("part2 example: {}", part2(&example));
+    println!("part2 puzzle: {}", part2(&puzzle));
 }
